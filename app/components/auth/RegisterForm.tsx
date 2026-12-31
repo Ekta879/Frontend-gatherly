@@ -8,10 +8,12 @@ import { RegisterDto } from '@/app/lib/dto/RegisterDto';
 
 export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterDto>({
     resolver: classValidatorResolver(RegisterDto),
@@ -19,9 +21,12 @@ export default function RegisterForm() {
       fullName: '',
       email: '',
       password: '',
+      confirmPassword: '',
       acceptTerms: false,
     },
   });
+
+  const password = watch('password');
 
   const onSubmit = (data: RegisterDto) => {
     console.log(data);
@@ -75,6 +80,34 @@ export default function RegisterForm() {
             </button>
           </div>
           {errors.password && <small className="error">{errors.password.message}</small>}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="register-confirm-password">Confirm password*</label>
+          <div className="password-field">
+            <input
+              id="register-confirm-password"
+              type={showConfirmPassword ? 'text' : 'password'}
+              placeholder="Confirm password"
+              {...register('confirmPassword', {
+                validate: (value) => value === password || 'Passwords do not match',
+              })}
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+            </button>
+          </div>
+          {errors.confirmPassword && (
+            <small className="error">{errors.confirmPassword.message}</small>
+          )}
         </div>
 
         <div className="terms-group">

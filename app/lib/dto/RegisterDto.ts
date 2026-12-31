@@ -25,6 +25,10 @@ export class RegisterDto {
   })
   password!: string;
 
+  @IsNotEmpty({ message: 'Please confirm your password' })
+  @IsString()
+  confirmPassword!: string;
+
   @Equals(true, { message: 'Please accept the terms and conditions' })
   acceptTerms!: boolean;
 }
