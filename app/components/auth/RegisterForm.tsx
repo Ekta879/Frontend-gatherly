@@ -17,6 +17,7 @@ export default function RegisterForm() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterDto>({
     resolver: classValidatorResolver(RegisterDto),
+    mode: 'onChange',
     defaultValues: {
       fullName: '',
       email: '',
@@ -27,6 +28,9 @@ export default function RegisterForm() {
   });
 
   const password = watch('password');
+  const confirmPassword = watch('confirmPassword');
+  const passwordsDoNotMatch =
+    Boolean(confirmPassword) && confirmPassword !== password;
 
   const onSubmit = (data: RegisterDto) => {
     console.log(data);
@@ -89,6 +93,7 @@ export default function RegisterForm() {
               id="register-confirm-password"
               type={showConfirmPassword ? 'text' : 'password'}
               placeholder="Confirm password"
+              aria-invalid={passwordsDoNotMatch || Boolean(errors.confirmPassword)}
               {...register('confirmPassword', {
                 validate: (value) => value === password || 'Passwords do not match',
               })}
@@ -107,6 +112,9 @@ export default function RegisterForm() {
           </div>
           {errors.confirmPassword && (
             <small className="error">{errors.confirmPassword.message}</small>
+          )}
+          {passwordsDoNotMatch && !errors.confirmPassword && (
+            <small className="error">Passwords do not match</small>
           )}
         </div>
 
